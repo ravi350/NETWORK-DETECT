@@ -1,0 +1,309 @@
+{
+  "best_model_name": "RandomForest",
+  "bundle_path": "C:\\Users\\rocks\\Desktop\\e-com web\\ai-nids\\models\\nids_bundle.joblib",
+  "dataset_audit": {
+    "initial_rows": 18004,
+    "missing_target_rows": 1,
+    "dropped_invalid_rows": 4,
+    "retained_rows": 18000,
+    "missing_feature_counts_before_split": {
+      "packet_size_std": 72,
+      "inter_arrival_ms": 72
+    },
+    "class_distribution": {
+      "Normal": 8100,
+      "DoS_DDoS": 2880,
+      "PortScan": 2340,
+      "BruteForce": 1800,
+      "WebExploit": 1440,
+      "Exfiltration": 1440
+    }
+  },
+  "split_sizes": {
+    "train_cv": 14400,
+    "train_sub": 12240,
+    "val_sub": 2160,
+    "test": 3600
+  },
+  "model_comparison": [
+    {
+      "model_name": "RandomForest",
+      "cv_f1_macro_mean": 0.9999,
+      "cv_f1_macro_std": 0.0002,
+      "test_accuracy": 0.9997,
+      "test_f1_macro": 0.9997,
+      "test_f1_ci95": [
+        0.9989,
+        1.0
+      ],
+      "test_precision_macro": 0.9999,
+      "test_recall_macro": 0.9994,
+      "test_roc_auc_ovr": 1.0,
+      "test_pr_auc_macro": 1.0,
+      "train_time_sec": 3.009,
+      "inference_ms_per_flow": 0.0308
+    },
+    {
+      "model_name": "ExtraTrees",
+      "cv_f1_macro_mean": 0.9998,
+      "cv_f1_macro_std": 0.0003,
+      "test_accuracy": 0.9997,
+      "test_f1_macro": 0.9997,
+      "test_f1_ci95": [
+        0.9989,
+        1.0
+      ],
+      "test_precision_macro": 0.9994,
+      "test_recall_macro": 0.9999,
+      "test_roc_auc_ovr": 1.0,
+      "test_pr_auc_macro": 1.0,
+      "train_time_sec": 1.847,
+      "inference_ms_per_flow": 0.0353
+    },
+    {
+      "model_name": "HistGradientBoosting",
+      "cv_f1_macro_mean": 0.9998,
+      "cv_f1_macro_std": 0.0002,
+      "test_accuracy": 0.9992,
+      "test_f1_macro": 0.999,
+      "test_f1_ci95": [
+        0.9977,
+        1.0
+      ],
+      "test_precision_macro": 0.9995,
+      "test_recall_macro": 0.9985,
+      "test_roc_auc_ovr": 1.0,
+      "test_pr_auc_macro": 1.0,
+      "train_time_sec": 8.782,
+      "inference_ms_per_flow": 0.0929
+    },
+    {
+      "model_name": "LogisticRegression (Baseline)",
+      "cv_f1_macro_mean": 0.9987,
+      "cv_f1_macro_std": 0.0008,
+      "test_accuracy": 0.9992,
+      "test_f1_macro": 0.9988,
+      "test_f1_ci95": [
+        0.9974,
+        1.0
+      ],
+      "test_precision_macro": 0.9984,
+      "test_recall_macro": 0.9992,
+      "test_roc_auc_ovr": 1.0,
+      "test_pr_auc_macro": 1.0,
+      "train_time_sec": 0.287,
+      "inference_ms_per_flow": 0.0069
+    }
+  ],
+  "zero_day_anomaly_detector": {
+    "algorithm": "IsolationForest (trained strictly on Normal flows)",
+    "attack_detection_recall": 0.8227,
+    "attack_detection_precision": 0.976
+  },
+  "per_class_metrics": {
+    "BruteForce": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 360.0
+    },
+    "DoS_DDoS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 576.0
+    },
+    "Exfiltration": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 288.0
+    },
+    "Normal": {
+      "precision": 0.999383096853794,
+      "recall": 1.0,
+      "f1-score": 0.9996914532551682,
+      "support": 1620.0
+    },
+    "PortScan": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 468.0
+    },
+    "WebExploit": {
+      "precision": 1.0,
+      "recall": 0.9965277777777778,
+      "f1-score": 0.9982608695652174,
+      "support": 288.0
+    },
+    "accuracy": 0.9997222222222222,
+    "macro avg": {
+      "precision": 0.9998971828089657,
+      "recall": 0.9994212962962963,
+      "f1-score": 0.9996587204700642,
+      "support": 3600.0
+    },
+    "weighted avg": {
+      "precision": 0.9997223935842073,
+      "recall": 0.9997222222222222,
+      "f1-score": 0.9997220235300431,
+      "support": 3600.0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "BruteForce",
+      "DoS_DDoS",
+      "Exfiltration",
+      "Normal",
+      "PortScan",
+      "WebExploit"
+    ],
+    "matrix": [
+      [
+        360,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        576,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        288,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1620,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        468,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        287
+      ]
+    ]
+  },
+  "feature_importances": [
+    {
+      "feature": "avg_packet_size",
+      "importance": 0.11392
+    },
+    {
+      "feature": "src_bytes",
+      "importance": 0.1098
+    },
+    {
+      "feature": "srv_count_window",
+      "importance": 0.0981
+    },
+    {
+      "feature": "src_to_dst_ratio",
+      "importance": 0.08823
+    },
+    {
+      "feature": "packet_size_std",
+      "importance": 0.07703
+    },
+    {
+      "feature": "packet_count",
+      "importance": 0.07122
+    },
+    {
+      "feature": "failed_conn_ratio",
+      "importance": 0.0658
+    },
+    {
+      "feature": "unique_dst_ports_window",
+      "importance": 0.06103
+    },
+    {
+      "feature": "conn_count_src_window",
+      "importance": 0.05097
+    },
+    {
+      "feature": "duration_sec",
+      "importance": 0.03716
+    },
+    {
+      "feature": "dst_bytes",
+      "importance": 0.03541
+    },
+    {
+      "feature": "inter_arrival_ms",
+      "importance": 0.03259
+    },
+    {
+      "feature": "rst_ratio",
+      "importance": 0.0317
+    },
+    {
+      "feature": "packets_per_sec",
+      "importance": 0.02574
+    },
+    {
+      "feature": "ack_ratio",
+      "importance": 0.0254
+    },
+    {
+      "feature": "bytes_per_sec",
+      "importance": 0.02201
+    },
+    {
+      "feature": "service_group",
+      "importance": 0.01952
+    },
+    {
+      "feature": "syn_ratio",
+      "importance": 0.01239
+    },
+    {
+      "feature": "tcp_flag_pattern",
+      "importance": 0.00883
+    },
+    {
+      "feature": "dst_port",
+      "importance": 0.00685
+    },
+    {
+      "feature": "is_privileged_port",
+      "importance": 0.00453
+    },
+    {
+      "feature": "protocol",
+      "importance": 0.00172
+    }
+  ],
+  "plots": [
+    "C:\\Users\\rocks\\Desktop\\e-com web\\ai-nids\\models\\confusion_matrix.png",
+    "C:\\Users\\rocks\\Desktop\\e-com web\\ai-nids\\models\\model_comparison.png",
+    "C:\\Users\\rocks\\Desktop\\e-com web\\ai-nids\\models\\feature_importance.png"
+  ]
+}

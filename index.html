@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 NewtWOHRK DIHTEKSHN. Licensed under the MIT License. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- NIDS_TOKEN_META -->
+  <title>NewtWOHRK DIHTEKSHN — AI Network Intrusion Detection</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>NewtWOHRK DIHTEKSHN</h1>
+          <div class="subtitle" id="modelBadge">Initializing AI Engine...</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="monitorPill">
+          <span class="dot"></span>
+          <span id="monitorPillText">Connecting...</span>
+        </div>
+        <button class="btn btn-primary" id="toggleMonitorBtn">Pause Monitor</button>
+        <div class="dropdown">
+          <button class="btn btn-secondary" id="exportBtn">Export Report &#9662;</button>
+          <div class="dropdown-menu" id="exportMenu">
+            <a href="/api/export/report?fmt=html" data-export="html" download>SOC HTML Report</a>
+            <a href="/api/export/report?fmt=csv" data-export="csv" download>Scored Flows CSV</a>
+            <a href="/api/export/report?fmt=json" data-export="json" download>Full Telemetry JSON</a>
+          </div>
+        </div>
+        <button class="btn btn-ghost" id="clearEventsBtn" title="Clear session events">Clear</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="live">Live SOC Monitor</button>
+      <button class="tab" data-tab="pcap">PCAP &amp; CSV Analyzer</button>
+      <button class="tab" data-tab="sim">Attack Simulation Lab</button>
+      <button class="tab" data-tab="model">AI Model &amp; Metrics</button>
+      <button class="tab" data-tab="blocklist">Firewall Blocklist</button>
+    </nav>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Flows Analyzed</div>
+        <div class="kpi-value" id="kpiTotalFlows">0</div>
+        <div class="kpi-sub" id="kpiSockets">0 active OS sockets</div>
+      </div>
+      <div class="kpi-card kpi-danger">
+        <div class="kpi-label">Intrusions Detected</div>
+        <div class="kpi-value" id="kpiThreats">0</div>
+        <div class="kpi-sub" id="kpiThreatRate">0.0% threat ratio</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Live Network I/O</div>
+        <div class="kpi-value" id="kpiThroughput">0 KB/s</div>
+        <div class="kpi-sub" id="kpiPps">0.0 pkt/s</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Blocked IPs</div>
+        <div class="kpi-value" id="kpiBlocked">0</div>
+        <div class="kpi-sub" id="kpiCapability">OS Telemetry Mode</div>
+      </div>
+    </section>
+
+    <!-- Main Views -->
+    <main class="content">
+      <!-- TAB: LIVE SOC MONITOR -->
+      <section class="tab-panel active" id="tab-live">
+        <div class="charts-row">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Real-Time Network Throughput (KB/s)</h2>
+              <span class="badge badge-info" id="liveIoSplit">In: 0 KB/s | Out: 0 KB/s</span>
+            </div>
+            <div class="chart-wrap">
+              <svg id="throughputChart" viewBox="0 0 600 140" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Detection Class Breakdown</h2>
+              <span class="badge badge-neutral">Supervised + IsolationForest</span>
+            </div>
+            <div id="classDistBars" class="class-bars"></div>
+          </div>
+        </div>
+
+        <div class="soc-split">
+          <div class="panel table-panel">
+            <div class="panel-header">
+              <h2>Live Flow &amp; Intrusion Feed</h2>
+              <div class="filters">
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="threatsOnlyToggle" />
+                  Threats only
+                </label>
+                <select id="classFilterSelect" class="select-sm">
+                  <option value="ALL">All Classes</option>
+                  <option value="DoS_DDoS">DoS_DDoS</option>
+                  <option value="PortScan">PortScan</option>
+                  <option value="BruteForce">BruteForce</option>
+                  <option value="Exfiltration">Exfiltration</option>
+                  <option value="WebExploit">WebExploit</option>
+                  <option value="ZeroDay_Anomaly">ZeroDay_Anomaly</option>
+                  <option value="Normal">Normal</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Prediction</th>
+                    <th>Severity</th>
+                    <th>Source &rarr; Destination</th>
+                    <th>Proto / Srv</th>
+                    <th>Conf</th>
+                    <th>Anomaly</th>
+                    <th>Process</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- XAI Inspector Drawer -->
+          <aside class="panel inspector-panel" id="inspectorPanel">
+            <div class="panel-header">
+              <h2>AI Explainability Inspector</h2>
+              <span class="badge badge-neutral" id="inspectorId">Select a flow</span>
+            </div>
+            <div id="inspectorBody" class="inspector-empty">
+              Click any flow row in the feed to inspect AI confidence scores, top feature drivers (Z-score vs normal baseline), and mitigation steps.
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB: PCAP & CSV ANALYZER -->
+      <section class="tab-panel" id="tab-pcap">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Offline Packet Capture (.pcap / .pcapng) &amp; Flow CSV Analyzer</h2>
+            <button class="btn btn-secondary" id="analyzeSampleBtn">Analyze Bundled Sample PCAP</button>
+          </div>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="captureFileInput" accept=".pcap,.pcapng,.cap,.csv" hidden />
+            <p class="upload-title">Drop a <code>.pcap</code>, <code>.pcapng</code>, or <code>.csv</code> file here, or click to browse</p>
+            <p class="upload-hint">Extracts 5-tuple network flows, computes sliding-window statistics, and scores every flow with the trained AI ensemble.</p>
+            <button class="btn btn-primary" id="browseFileBtn">Choose Capture File</button>
+          </div>
+          <div id="uploadResultBanner" class="banner hidden"></div>
+          <div class="table-scroll" style="max-height: 420px; margin-top: 16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Prediction</th>
+                  <th>Severity</th>
+                  <th>Source &rarr; Destination</th>
+                  <th>Proto</th>
+                  <th>Packets</th>
+                  <th>Bytes (Out / In)</th>
+                  <th>Confidence</th>
+                  <th>Top Driver</th>
+                </tr>
+              </thead>
+              <tbody id="pcapResultsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ATTACK SIMULATION LAB -->
+      <section class="tab-panel" id="tab-sim">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Live Attack Simulation &amp; Validation Lab</h2>
+            <span class="badge badge-info">Safe Local Synthetic Flow Injection</span>
+          </div>
+          <p class="muted">
+            Inject realistic attack or baseline flows directly into the AI detection pipeline to test classification accuracy, explainability drivers, and alert response during demos.
+          </p>
+          <div class="sim-grid">
+            <div class="sim-card">
+              <h3>Port Scan / Recon</h3>
+              <p>High destination-port fan-out with SYN/REJ bursts across privileged ports.</p>
+              <button class="btn btn-warning sim-btn" data-scenario="PortScan">Simulate PortScan</button>
+            </div>
+            <div class="sim-card">
+              <h3>DoS / SYN Flood</h3>
+              <p>Extreme packet rate, high SYN ratio, minimal server ACK response.</p>
+              <button class="btn btn-danger sim-btn" data-scenario="DoS_DDoS">Simulate DoS_DDoS</button>
+            </div>
+            <div class="sim-card">
+              <h3>SSH / RDP Brute Force</h3>
+              <p>Repeated authentication attempts against port 22/3389 with elevated RST/rejects.</p>
+              <button class="btn btn-danger sim-btn" data-scenario="BruteForce">Simulate BruteForce</button>
+            </div>
+            <div class="sim-card">
+              <h3>Data Exfiltration / C2</h3>
+              <p>Long-lived outbound-heavy session with skewed src/dst byte ratio.</p>
+              <button class="btn btn-danger sim-btn" data-scenario="Exfiltration">Simulate Exfiltration</button>
+            </div>
+            <div class="sim-card">
+              <h3>Web Exploit Burst</h3>
+              <p>High-variance HTTP/HTTPS payloads with anomalous request sizes.</p>
+              <button class="btn btn-warning sim-btn" data-scenario="WebExploit">Simulate WebExploit</button>
+            </div>
+            <div class="sim-card">
+              <h3>Mixed Attack Burst</h3>
+              <p>Injects a combined wave of all 5 attack classes plus normal background traffic.</p>
+              <button class="btn btn-primary sim-btn" data-scenario="MixedBurst" data-count="18">Run Mixed Burst</button>
+            </div>
+          </div>
+          <div id="simStatusBanner" class="banner hidden"></div>
+        </div>
+      </section>
+
+      <!-- TAB: AI MODEL & EVALUATION -->
+      <section class="tab-panel" id="tab-model">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>ML Model Benchmark &amp; Validation Report</h2>
+            <span class="badge badge-success" id="bestModelBadge">Loading...</span>
+          </div>
+          <div id="modelAuditSummary" class="audit-grid"></div>
+          <div class="table-scroll" style="margin-top: 16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>5-Fold CV F1</th>
+                  <th>Test Accuracy</th>
+                  <th>Test Macro F1 (95% CI)</th>
+                  <th>ROC-AUC (OvR)</th>
+                  <th>PR-AUC</th>
+                  <th>Latency (ms/flow)</th>
+                </tr>
+              </thead>
+              <tbody id="modelBenchmarkBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="plots-grid">
+          <div class="panel">
+            <h3>Confusion Matrix (Holdout Test Set)</h3>
+            <img src="/models-assets/confusion_matrix.png" alt="Confusion Matrix" class="plot-img" />
+          </div>
+          <div class="panel">
+            <h3>Model Comparison</h3>
+            <img src="/models-assets/model_comparison.png" alt="Model Comparison" class="plot-img" />
+          </div>
+          <div class="panel">
+            <h3>Top Predictive Flow Features</h3>
+            <img src="/models-assets/feature_importance.png" alt="Feature Importance" class="plot-img" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: FIREWALL BLOCKLIST -->
+      <section class="tab-panel" id="tab-blocklist">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Flagged &amp; Quarantined Source IPs</h2>
+          </div>
+          <div class="block-form">
+            <input type="text" id="manualBlockIp" placeholder="e.g. 185.220.101.42" />
+            <input type="text" id="manualBlockReason" placeholder="Reason (e.g. PortScan detected)" />
+            <button class="btn btn-danger" id="manualBlockBtn">Add to Blocklist</button>
+          </div>
+          <div class="table-scroll" style="margin-top: 16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>IP Address</th>
+                  <th>Reason</th>
+                  <th>Windows Defender Firewall Command (Optional Admin Enforcement)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="blocklistBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>Copyright &copy; 2026 NewtWOHRK DIHTEKSHN. All rights reserved.</span>
+        <span class="footer-sep">&bull;</span>
+        <span>MIT License</span>
+      </div>
+      <div class="footer-right">
+        <span class="badge badge-success">Security Hardened: Session Auth + Strict CSP + Localhost Guard</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
